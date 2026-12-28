@@ -1424,6 +1424,10 @@ moves_loop:  // When in check, search starts here
 
         u64 nodeCount = rootNode ? u64(nodes) : 0;
 
+        // Prefetch the TT entry of the likely next move as well
+        if (const Move next = moveCount > 1 ? mp.peek_next() : Move::none())
+            prefetch(tt.get_cluster(pos.prefetch_key(next)));
+
         // Step 17. Make the move
         do_move(pos, move, givesCheck, capture, *ss);
 
