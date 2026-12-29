@@ -603,7 +603,8 @@ dispatch:
 
         case GOOD_QUIET :
             if (Move move = select([&]() {
-                    if (cur->value > goodQuietThreshold)
+                    if (cur->value > goodQuietThreshold
+                        && (!(pos.threats_by(ALL_PIECES) & cur->to_sq()) || pos.see_ge(*cur)))
                         return true;
                     *endBadMoves++ = *cur;
                     return false;
