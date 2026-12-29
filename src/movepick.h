@@ -53,6 +53,8 @@ class MovePicker {
     MovePicker(const Position&, Move, int, const CapturePieceToHistory*);
     Move next_move();
     void skip_quiet_moves();
+    // Likely next move, only valid after the second call to next_move()
+    Move peek_next() const { return cur < endCur ? Move(*cur) : Move::none(); }
 
    private:
     template<typename Pred>
