@@ -1481,9 +1481,10 @@ moves_loop:  // When in check, search starts here
             if (!capture && alpha != -VALUE_INFINITE && !is_decisive(alpha))
                 r += 3 * std::clamp(alpha - eval, -64, 96);
 
-            // Scale up reductions for expected ALL nodes
+            // Scale up reductions for expected ALL nodes, and reduce more at high depth,
+            // where late moves very rarely fail high
             if (allNode)
-                r += r * 268 / (256 * depth + 286);
+                r += r * 268 / (256 * depth + 286) + 48 * std::max(depth - 8, 0);
 
             // When seeking a mate, reduce non-checking moves more and checking moves less
             if (seekMate && r > 0)
