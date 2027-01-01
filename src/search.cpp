@@ -1822,7 +1822,7 @@ Value Search::Worker::qsearch(Position& pos, Stack* ss, Value alpha, Value beta)
         if (bestValue >= beta)
         {
             assert(!is_decisive(bestValue));
-            bestValue = (478 * bestValue + 546 * beta) / 1024;
+            bestValue = (bestValue + beta) / 2;
 
             if (!ss->ttHit)
                 ttWriter.write(posKey, VALUE_NONE, false, BOUND_NONE, DEPTH_UNSEARCHED,
@@ -1943,7 +1943,7 @@ Value Search::Worker::qsearch(Position& pos, Stack* ss, Value alpha, Value beta)
     }
 
     if (!is_decisive(bestValue) && bestValue > beta)
-        bestValue = (482 * bestValue + 542 * beta) / 1024;
+        bestValue = (bestValue + beta) / 2;
 
     // Step 10. Save gathered info in transposition table. The static evaluation
     // is saved as it was before adjustment by correction history.
