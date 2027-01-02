@@ -916,6 +916,9 @@ Value Search::Worker::search(
     ss->evalRecord             = VALUE_NONE;
     ss->siblingGain            = (ss - 2)->siblingGain;
 
+    if (!excludedMove)
+        ss->alternative = Move::none();
+
     bestValue = -VALUE_INFINITE;
     maxValue  = VALUE_INFINITE;
     bestMove  = Move::none();
@@ -1298,6 +1301,11 @@ moves_loop:  // When in check, search starts here
         // (*Scaler) Larger values scale well.
         if (ss->ttPv)
             r += 958;
+
+        // Decrease reduction for the move that made the singular search fail high.
+        // It is the likely best move if the reduced ttMove doesn't hold.
+        if (move == ss->alternative)
+            r -= 2048;
 
         // Step 15. Pruning at shallow depths.
         // Depth conditions are important for mate finding.
@@ -1723,6 +1731,10 @@ moves_loop:  // When in check, search starts here
     // opponent move is probably good and the new position is added to the search tree.
     if (bestValue <= alpha)
         ss->ttPv = ss->ttPv || (ss - 1)->ttPv;
+
+    // Let the main search of this node know which move refuted singularity
+    if (excludedMove)
+        ss->alternative = bestMove;
 
     // Step 24. Write gathered information in transposition table. Note that the
     // static evaluation is saved as it was before correction history.

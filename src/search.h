@@ -93,6 +93,7 @@ struct Stack {
     int                       ply;
     Move                      currentMove;
     Move                      excludedMove;
+    Move                      alternative;
     Value                     staticEval;
     int                       statScore;
     int                       moveCount;
